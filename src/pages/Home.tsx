@@ -4,9 +4,11 @@ import SearchBox from "../components/SearchBox";
 import { Chevron, Clock, External, Help, History } from "../components/Icons";
 import { ccHelpLinks, practiceByCoid } from "../data/data";
 import { getRecent, timeAgo } from "../recent";
+import { demoNotice, useToast } from "../toast";
 
 export default function Home() {
   const [showAll, setShowAll] = useState(false);
+  const notify = useToast();
   const allRecent = getRecent()
     .map((r) => ({ ...r, practice: practiceByCoid(r.coid) }))
     .filter((r) => r.practice);
@@ -48,12 +50,13 @@ export default function Home() {
           <div className="panel-head">
             <Help size={18} className="tint-orange" />
             <h2>CC Help</h2>
+            <span className="demo-tag" title="These links open internal resources that aren’t part of this demo">Demo</span>
           </div>
           <p className="panel-sub">Call-center resources and tools</p>
           <ul className="rows">
             {ccHelpLinks.map((l) => (
               <li key={l}>
-                <a href="#" className="row" onClick={(e) => e.preventDefault()}>
+                <a href="#" className="row" onClick={(e) => { e.preventDefault(); notify(demoNotice(l)); }}>
                   <span className="row-title regular">{l}</span>
                   <External size={14} className="tint-orange" />
                 </a>

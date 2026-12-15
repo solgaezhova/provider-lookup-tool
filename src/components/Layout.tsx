@@ -2,10 +2,12 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { Help, Home as HomeIcon, Menu, X } from "./Icons";
 import SearchBox from "./SearchBox";
+import { demoNotice, useToast } from "../toast";
 
 export default function Layout() {
   const { pathname } = useLocation();
   const [menu, setMenu] = useState(false);
+  const notify = useToast();
   const btn = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => { window.scrollTo(0, 0); setMenu(false); }, [pathname]);
@@ -32,8 +34,8 @@ export default function Layout() {
             <span className="brand-name">Practice Information Card</span>
           </Link>
           <nav className="topnav" aria-label="Help">
-            <a href="#" onClick={(e) => e.preventDefault()}>CC Help</a>
-            <a href="#" onClick={(e) => e.preventDefault()}>Practice Help</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); notify(demoNotice("CC Help")); }}>CC Help</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); notify(demoNotice("Practice Help")); }}>Practice Help</a>
           </nav>
           {pathname !== "/" && <div className="topsearch"><SearchBox variant="header" /></div>}
           <button ref={btn} className="menu-btn" aria-expanded={menu} aria-controls="mobile-menu" aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu(!menu)}>
@@ -45,8 +47,8 @@ export default function Layout() {
           <div className="mobile-menu" id="mobile-menu" ref={panel}>
             <nav aria-label="Menu">
               <Link to="/" onClick={close}><HomeIcon size={18} /> Home</Link>
-              <a href="#" onClick={(e) => { e.preventDefault(); close(); }}><Help size={18} /> CC Help</a>
-              <a href="#" onClick={(e) => { e.preventDefault(); close(); }}><Help size={18} /> Practice Help</a>
+              <a href="#" onClick={(e) => { e.preventDefault(); close(); notify(demoNotice("CC Help")); }}><Help size={18} /> CC Help</a>
+              <a href="#" onClick={(e) => { e.preventDefault(); close(); notify(demoNotice("Practice Help")); }}><Help size={18} /> Practice Help</a>
             </nav>
           </div>
         )}

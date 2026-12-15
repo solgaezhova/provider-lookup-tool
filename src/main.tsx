@@ -8,9 +8,11 @@ import Home from "./pages/Home";
 import Practice from "./pages/Practice";
 import Provider from "./pages/Provider";
 import NotFound from "./pages/NotFound";
+import { ToastProvider } from "./toast";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
+    <ToastProvider>
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
@@ -21,5 +23,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         </Route>
       </Routes>
     </BrowserRouter>
+    </ToastProvider>
   </React.StrictMode>,
 );

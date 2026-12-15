@@ -3,9 +3,11 @@ import { Breadcrumbs } from "../components/Layout";
 import { Building, Calendar, Check, Mail, Phone, Pin, User, XCircle } from "../components/Icons";
 import { coveringFor, fullName, practiceByCoid, providerByNpi } from "../data/data";
 import NotFound from "./NotFound";
+import { demoAction, useToast } from "../toast";
 
 export default function Provider() {
   const { npi = "" } = useParams();
+  const notify = useToast();
   const p = providerByNpi(npi);
   const practice = p && practiceByCoid(p.practice);
   if (!p || !practice) return <NotFound />;
@@ -34,8 +36,8 @@ export default function Provider() {
             <div className="badges"><span className="chip">{p.specialty}</span><span className="chip">{p.category}</span></div>
             <div className="actions">
               <a className="btn primary" href={`tel:${practice.phone}`}><Phone size={16} /> Contact Provider</a>
-              <button className="btn"><Calendar size={16} /> Schedule Appointment</button>
-              <button className="btn"><Mail size={16} /> Send Message</button>
+              <button className="btn" onClick={() => notify(demoAction("Scheduling"))}><Calendar size={16} /> Schedule Appointment</button>
+              <button className="btn" onClick={() => notify(demoAction("Messaging"))}><Mail size={16} /> Send Message</button>
             </div>
           </div>
         </div>
@@ -67,10 +69,10 @@ export default function Provider() {
           <section className="card">
             <h2 className="card-title">Quick Actions</h2>
             <div className="qa">
-              <button className="btn block"><Calendar size={16} /> View Availability</button>
+              <button className="btn block" onClick={() => notify(demoAction("Availability"))}><Calendar size={16} /> View Availability</button>
               <a className="btn block" href={`tel:${practice.phone}`}><Phone size={16} /> Call Office</a>
-              <button className="btn block"><Mail size={16} /> Email Provider</button>
-              <button className="btn block"><Pin size={16} /> Get Directions</button>
+              <button className="btn block" onClick={() => notify(demoAction("Email"))}><Mail size={16} /> Email Provider</button>
+              <button className="btn block" onClick={() => notify(demoAction("Directions"))}><Pin size={16} /> Get Directions</button>
             </div>
           </section>
           <section className="card">
