@@ -1,10 +1,27 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Help, Home as HomeIcon, Menu, X } from "./Icons";
 import SearchBox from "./SearchBox";
 
 export default function Layout() {
   const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  const [menu, setMenu] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => { window.scrollTo(0, 0); setMenu(false); }, [pathname]);
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setMenu(false); btn.current?.focus(); } };
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!panel.current?.contains(t) && !btn.current?.contains(t)) setMenu(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    panel.current?.querySelector<HTMLElement>("a")?.focus();
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onDown); };
+  }, [menu]);
+  const close = () => { setMenu(false); btn.current?.focus(); };
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -19,7 +36,20 @@ export default function Layout() {
             <a href="#" onClick={(e) => e.preventDefault()}>Practice Help</a>
           </nav>
           {pathname !== "/" && <div className="topsearch"><SearchBox variant="header" /></div>}
+          <button ref={btn} className="menu-btn" aria-expanded={menu} aria-controls="mobile-menu" aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu(!menu)}>
+            {menu ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
+        {menu && <div className="menu-backdrop" aria-hidden="true" />}
+        {menu && (
+          <div className="mobile-menu" id="mobile-menu" ref={panel}>
+            <nav aria-label="Menu">
+              <Link to="/" onClick={close}><HomeIcon size={18} /> Home</Link>
+              <a href="#" onClick={(e) => { e.preventDefault(); close(); }}><Help size={18} /> CC Help</a>
+              <a href="#" onClick={(e) => { e.preventDefault(); close(); }}><Help size={18} /> Practice Help</a>
+            </nav>
+          </div>
+        )}
       </header>
       <main id="main"><Outlet /></main>
       <footer className="foot">Concept redesign by Olya Ezhova · Demo data is fictional</footer>
