@@ -9,7 +9,7 @@ export default function Layout() {
     <>
       <a className="skip" href="#main">Skip to content</a>
       <header className="topbar">
-        <div className="topbar-in">
+        <div className={`topbar-in${pathname !== "/" ? " has-search" : ""}`}>
           <Link to="/" className="brand" aria-label="Practice Information Card home">
             <span className="brand-mark" aria-hidden />
             <span className="brand-name">Practice Information Card</span>

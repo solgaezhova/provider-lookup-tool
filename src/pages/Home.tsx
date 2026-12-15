@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import SearchBox from "../components/SearchBox";
 import { Chevron, Clock, External, Help, History } from "../components/Icons";
@@ -5,10 +6,11 @@ import { ccHelpLinks, practiceByCoid } from "../data/data";
 import { getRecent, timeAgo } from "../recent";
 
 export default function Home() {
-  const recent = getRecent()
+  const [showAll, setShowAll] = useState(false);
+  const allRecent = getRecent()
     .map((r) => ({ ...r, practice: practiceByCoid(r.coid) }))
-    .filter((r) => r.practice)
-    .slice(0, 6);
+    .filter((r) => r.practice);
+  const recent = showAll ? allRecent : allRecent.slice(0, 6);
 
   return (
     <div className="page home">
@@ -23,10 +25,12 @@ export default function Home() {
           <div className="panel-head">
             <History size={18} className="tint-blue" />
             <h2>Recently Viewed</h2>
-            <span className="panel-link">View all</span>
+            {allRecent.length > 6 && (
+              <button className="panel-link" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>{showAll ? "Show less" : "View all"}</button>
+            )}
           </div>
           <p className="panel-sub">Your recent practice lookups</p>
-          <ul className="rows">
+          <ul className="rows" aria-label="Recently viewed practices">
             {recent.map((r) => (
               <li key={r.coid}>
                 <Link to={`/practice/${r.coid}`} className="row">

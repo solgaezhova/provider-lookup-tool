@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Breadcrumbs } from "../components/Layout";
 import { Alert, Building, Check, External, Phone, Pin, Search, User, XCircle } from "../components/Icons";
@@ -8,6 +8,7 @@ import NotFound from "./NotFound";
 
 type Tab = "providers" | "sites" | "details";
 type Acc = "all" | "yes" | "no";
+const TABS: [Tab, string][] = [["providers", "Providers"], ["sites", "Sites"], ["details", "Practice Details"]];
 const yn = (b: boolean) => (b ? "Yes" : "No");
 
 export default function Practice() {
@@ -16,6 +17,7 @@ export default function Practice() {
   const [tab, setTab] = useState<Tab>("providers");
   const [q, setQ] = useState("");
   const [acc, setAcc] = useState<Acc>("all");
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => { if (practice) addRecent(practice.coid); setTab("providers"); setQ(""); setAcc("all"); }, [coid]); // eslint-disable-line
 
@@ -45,7 +47,7 @@ export default function Practice() {
           <div className="head-main">
             <div className="title-line">
               <h1>{practice.name}</h1>
-              <a className="ext-link" href={practice.website} target="_blank" rel="noreferrer"><External size={16} /> Visit Website</a>
+              <a className="ext-link" href={practice.website} target="_blank" rel="noreferrer"><External size={16} /> Visit Website<span className="sr-only"> (opens in a new tab)</span></a>
             </div>
             <div className="meta-line">
               <span className="chip">{practice.specialty}</span>
@@ -74,13 +76,24 @@ export default function Practice() {
       </section>
 
       <div className="tabs" role="tablist" aria-label="Practice sections">
-        {([["providers", `Providers (${all.length})`], ["sites", `Sites (${practice.sites.length})`], ["details", "Practice Details"]] as [Tab, string][]).map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} className={`tab${tab === id ? " is-on" : ""}`} onClick={() => setTab(id)}>{label}</button>
+        {TABS.map(([id, label], i) => (
+          <button key={id} id={`tab-${id}`} ref={(el) => { tabRefs.current[i] = el; }} role="tab" aria-selected={tab === id} aria-controls={`panel-${id}`}
+            tabIndex={tab === id ? 0 : -1} className={`tab${tab === id ? " is-on" : ""}`} onClick={() => setTab(id)}
+            onKeyDown={(e) => {
+              const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+              if (!d) return;
+              e.preventDefault();
+              const n = (i + d + TABS.length) % TABS.length;
+              setTab(TABS[n][0]); tabRefs.current[n]?.focus();
+            }}>
+            {label === "Providers" ? `Providers (${all.length})` : label === "Sites" ? `Sites (${practice.sites.length})` : label}
+          </button>
         ))}
       </div>
 
       {tab === "providers" && (
-        <section className="card" role="tabpanel">
+        <section className="card" role="tabpanel" id="panel-providers" aria-labelledby="tab-providers">
+          <h2 className="sr-only">Providers</h2>
           <div className="toolbar">
             <label className="input-icon">
               <Search size={16} />
@@ -91,7 +104,7 @@ export default function Practice() {
               <button className={`status no${acc === "no" ? " is-on" : ""}`} aria-pressed={acc === "no"} onClick={() => setAcc(acc === "no" ? "all" : "no")}><XCircle size={14} /> {all.length - nAcc} Not Accepting</button>
             </div>
           </div>
-          <ul className="prov-list">
+          <ul className="prov-list" aria-label={`${list.length} providers`}>
             {list.map((p) => (
               <li key={p.npi} className="prov">
                 <span className="avatar sm"><User size={18} /></span>
@@ -114,7 +127,8 @@ export default function Practice() {
       )}
 
       {tab === "sites" && (
-        <section className="card" role="tabpanel">
+        <section className="card" role="tabpanel" id="panel-sites" aria-labelledby="tab-sites">
+          <h2 className="sr-only">Sites</h2>
           <ul className="site-list">
             {practice.sites.map((s) => (
               <li key={s.id}>
@@ -129,7 +143,8 @@ export default function Practice() {
       )}
 
       {tab === "details" && (
-        <section className="card" role="tabpanel">
+        <section className="card" role="tabpanel" id="panel-details" aria-labelledby="tab-details">
+          <h2 className="sr-only">Practice details</h2>
           <dl className="kv-grid">
             <div><dt>Practice manager</dt><dd>{practice.manager}</dd></div>
             <div><dt>Phone</dt><dd>{practice.phone}</dd></div>

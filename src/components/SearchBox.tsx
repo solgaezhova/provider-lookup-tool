@@ -31,6 +31,13 @@ export default function SearchBox({ variant = "hero", autoFocus = false }: { var
   const nav = useNavigate();
   const id = useId();
   const ready = q.trim().length >= 3;
+  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 600px)");
+    const on = () => setNarrow(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
 
   const items = useMemo<Item[]>(() => {
     if (!ready) return [];
@@ -95,7 +102,7 @@ export default function SearchBox({ variant = "hero", autoFocus = false }: { var
           onChange={(e) => { setQ(e.target.value); setOpen(true); }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKey}
-          placeholder={variant === "hero" ? "Start typing practice name, provider name or COID..." : "Quick search..."}
+          placeholder={variant === "hero" ? (narrow ? "Practice, provider or COID" : "Start typing practice name, provider name or COID...") : "Quick search..."}
           role="combobox"
           aria-expanded={showPanel}
           aria-controls={`${id}-list`}
@@ -111,12 +118,13 @@ export default function SearchBox({ variant = "hero", autoFocus = false }: { var
       </div>
       {variant === "hero" && <p className="sb-help">Type at least 3 characters</p>}
 
+      <p className="sr-only" aria-live="polite">{showPanel ? `${clinics.length} clinics and ${provs.length} providers found` : ""}</p>
       {showPanel && (
         <div className="sb-panel">
           <div id={`${id}-list`} role="listbox" aria-label="Search results" className="sb-results">
             {items.length === 0 && <p className="sb-empty">No practices or providers match “{q.trim()}”.</p>}
-            {clinics.length > 0 && (<><div className="sb-group">Clinics</div><ul>{clinics.map(renderItem)}</ul></>)}
-            {provs.length > 0 && (<><div className="sb-group">Providers</div><ul>{provs.map(renderItem)}</ul></>)}
+            {clinics.length > 0 && (<><div className="sb-group" id={`${id}-gc`} role="presentation">Clinics</div><ul role="group" aria-labelledby={`${id}-gc`}>{clinics.map(renderItem)}</ul></>)}
+            {provs.length > 0 && (<><div className="sb-group" id={`${id}-gp`} role="presentation">Providers</div><ul role="group" aria-labelledby={`${id}-gp`}>{provs.map(renderItem)}</ul></>)}
           </div>
           <div className="sb-filters" role="group" aria-label="Filter results">
             {FILTERS.map((f) => (
